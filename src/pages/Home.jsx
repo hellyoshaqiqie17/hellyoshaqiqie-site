@@ -250,13 +250,13 @@ function HeroSection() {
           {loading || !pageSettings ? (
             <ImagePlaceholder />
           ) : (
-            <Link to="/project/mitra-megah-interior-3d-cad" className="block w-full h-full relative group">
+            <Link to="/project/smart-emis-school-erp" className="block w-full h-full relative group">
             <CoverTransitionVideo
               poster={pageSettings.heroImageTop}
-              webmSrc="/assets/mitra-megah-hero.webm"
-              videoSrc="/assets/mitra-megah-hero.mp4"
-              alt="Mitra Megah Interior 3D CAD Mockup"
-              coverDurationMs={2000}
+              videoSrc="/assets/smart-emis-hero.mp4"
+              alt="Smart EMIS (Smart Cendekia) — Multi-Tenant School ERP & Academic Platform"
+              coverDurationMs={0}
+              instantPlay
               eager
               loadOrder={0}
               hoverScaleClass="group-hover:scale-[1.025]"
@@ -275,12 +275,12 @@ function HeroSection() {
           {loading || !pageSettings ? (
             <ImagePlaceholder />
           ) : (
-            <Link to="/project/meridian-3d-clothing-store" className="block w-full h-full relative group">
+            <Link to="/project/mitra-megah-interior-3d-cad" className="block w-full h-full relative group">
             <CoverTransitionVideo
               poster={pageSettings.heroImageMiddle}
-              webmSrc="/assets/meridian-hero.webm"
-              videoSrc="/assets/meridian-hero.mp4"
-              alt="Meridian — Contemporary Clothing Store & 3D Garment Marketplace"
+              webmSrc="/assets/mitra-megah-hero.webm"
+              videoSrc="/assets/mitra-megah-hero.mp4"
+              alt="Mitra Megah Interior 3D CAD Mockup"
               coverDurationMs={2000}
               eager
               loadOrder={1}
@@ -300,12 +300,12 @@ function HeroSection() {
           {loading || !pageSettings ? (
             <ImagePlaceholder />
           ) : (
-            <Link to="/project/vorce-hr-management" className="block w-full h-full relative group">
+            <Link to="/project/meridian-3d-clothing-store" className="block w-full h-full relative group">
             <CoverTransitionVideo
               poster={pageSettings.heroImageBottom}
-              webmSrc="/assets/vorce-hero.webm"
-              videoSrc="/assets/vorce-hero.mp4"
-              alt="VORCE — Enterprise Workforce & HR Management Platform"
+              webmSrc="/assets/meridian-hero.webm"
+              videoSrc="/assets/meridian-hero.mp4"
+              alt="Meridian — Contemporary Clothing Store & 3D Garment Marketplace"
               coverDurationMs={2000}
               eager
               loadOrder={2}
@@ -407,7 +407,7 @@ function getBgClass(bgClass) {
   return mapping[bgClass] || 'bg-canvas'
 }
 
-function ProjectCard({ slug, title, image, cardVideo, cardVideoWebm, tags, bgClass, imagePosition = 'object-top', index }) {
+function ProjectCard({ slug, title, image, cardVideo, cardVideoWebm, instantPlay = false, tags, bgClass, imagePosition = 'object-top', index }) {
   return (
     <m.div
       initial={{ opacity: 0, y: 20, filter: 'blur(4px)' }}
@@ -425,9 +425,10 @@ function ProjectCard({ slug, title, image, cardVideo, cardVideoWebm, tags, bgCla
               poster={image}
               webmSrc={cardVideoWebm}
               videoSrc={cardVideo}
-              loadOrder={10 + index}
+              loadOrder={instantPlay ? 3 : 10 + index}
               alt={title}
-              coverDurationMs={2000}
+              coverDurationMs={instantPlay ? 0 : 2000}
+              instantPlay={instantPlay}
               imagePosition={imagePosition}
               className="w-full h-full"
             />
@@ -516,6 +517,7 @@ function FeaturedProjects() {
               image={proj.image}
               cardVideo={proj.cardVideo}
               cardVideoWebm={proj.cardVideoWebm}
+              instantPlay={proj.instantPlay}
               tags={proj.tags}
               bgClass={proj.bgClass}
               imagePosition={proj.imagePosition}

@@ -24,14 +24,13 @@ if (!fs.existsSync(templatePath)) {
 }
 const rawTemplateHtml = fs.readFileSync(templatePath, 'utf8')
 
-// Convert Vite's main stylesheet link to non-render-blocking preload + media="print" swap
+// Convert Vite's main stylesheet link to non-render-blocking high-priority preload -> stylesheet swap
 // so #boot-skeleton paints at t=0ms even on slow connections, while src/main.jsx gates React
-// mount until #app-stylesheet is active (zero FOUC, zero unstyled HTML flash).
+// mount until #app-stylesheet is active (zero FOUC, zero unstyled HTML flash, zero 3s media=print stall).
 const baseHtml = rawTemplateHtml.replace(
   /<link\s+rel="stylesheet"\s+crossorigin\s+href="(\/assets\/index-[^"]+\.css)">/,
   (_, href) =>
-    `<link rel="preload" as="style" crossorigin href="${href}">\n    ` +
-    `<link id="app-stylesheet" rel="stylesheet" media="print" crossorigin href="${href}" onload="this.media='all';window.__CSS_READY__=true">\n    ` +
+    `<link id="app-stylesheet" rel="preload" as="style" crossorigin href="${href}" onload="this.onload=null;this.rel='stylesheet';window.__CSS_READY__=true">\n    ` +
     `<noscript><link rel="stylesheet" crossorigin href="${href}"></noscript>`
 )
 

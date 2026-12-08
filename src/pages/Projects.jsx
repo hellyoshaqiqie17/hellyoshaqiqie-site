@@ -27,7 +27,7 @@ function Skeleton({ className = '' }) {
   )
 }
 
-function ProjectCard({ slug, title, image, cardVideo, cardVideoWebm, tags, bgClass, imagePosition = 'object-top', index = 0 }) {
+function ProjectCard({ slug, title, image, cardVideo, cardVideoWebm, instantPlay = false, tags, bgClass, imagePosition = 'object-top', index = 0 }) {
   return (
     <div className="transition-all duration-300">
       <Link
@@ -40,9 +40,11 @@ function ProjectCard({ slug, title, image, cardVideo, cardVideoWebm, tags, bgCla
               poster={image}
               videoSrc={cardVideo}
               webmSrc={cardVideoWebm}
-              loadOrder={10 + index}
+              loadOrder={instantPlay ? 0 : 10 + index}
               alt={title}
-              coverDurationMs={2000}
+              coverDurationMs={instantPlay ? 0 : 2000}
+              instantPlay={instantPlay}
+              eager={instantPlay}
               imagePosition={imagePosition}
               className="w-full h-full"
             />
@@ -93,8 +95,8 @@ export default function Projects() {
     <>
       <Meta
         title="All Projects — Case Studies & Design Portfolio"
-        description="Explore IoT product design case studies, AI/ML applications, and full-stack engineering projects by Hellyos Ageng Haqiqie (Hellyoshaqiqie). Featuring ClimatiX, VORCE, VLinked, DermDoc, Smart Fleet Management, and more."
-        keywords="hellyos ageng haqiqie projects, hellyoshaqiqie portfolio, case studies, IoT projects, AI projects, full-stack projects, web development, systems architecture"
+        description="Explore full-stack ERP, 3D Web CAD, IoT, and AI/ML engineering projects by Hellyos Ageng Haqiqie (Hellyoshaqiqie). Featuring Smart EMIS (Smart Cendekia), Mitra Megah Interior, Meridian, VNYL, ClimatiX, VORCE, and more."
+        keywords="hellyos ageng haqiqie projects, hellyoshaqiqie portfolio, smart emis, smart cendekia, school erp, case studies, IoT projects, AI projects, full-stack projects, web development, systems architecture"
         path="/projects"
         breadcrumbs={[{ name: 'Projects', path: '/projects' }]}
         schemaData={{
@@ -168,6 +170,7 @@ export default function Projects() {
                 image={proj.image}
                 cardVideo={proj.cardVideo}
                 cardVideoWebm={proj.cardVideoWebm}
+                instantPlay={proj.instantPlay}
                 tags={proj.tags}
                 bgClass={proj.bgClass}
                 imagePosition={proj.imagePosition}

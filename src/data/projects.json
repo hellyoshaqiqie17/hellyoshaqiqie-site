@@ -1,5 +1,35 @@
 [
   {
+    "slug": "smart-emis-school-erp",
+    "title": "Smart EMIS (Smart Cendekia) — Multi-Tenant School ERP & Academic Platform",
+    "description": "A multi-tenant School & Pesantren ERP (EMIS) built with Next.js 15, React 19, and PostgreSQL (80 tables, 20 RBAC roles), unifying RFID/QR attendance, smart auto-timetabling, double-entry accounting, SPP billing, CBT exams, and dedicated student/parent portals.",
+    "longDescription": "Smart EMIS (Smart Cendekia) is an integrated, multi-tenant Education Management Information System (EMIS) and School ERP platform engineered to unify foundation-wide operations across formal schools (SD, SMP, SMA) and boarding institutions (Pesantren) inside a single, clean B2B SaaS workspace.\n\nArchitected with Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS v4, Radix UI, and Drizzle ORM over an 80-table PostgreSQL schema (supporting both embedded PGlite locally and PostgreSQL 16 in production), the system delivers 115 full-stack pages, 189 validated Server Actions, and strict multi-school tenant isolation backed by 20 granular RBAC roles.\n\nKey engineering and functional modules include:\n• Multi-Tenant Foundation & 20-Role RBAC Security: Edge Middleware with stateless HS256 JWT sessions (jose) and default-deny route guards isolating foundation executives (Super Admin, Admin Yayasan, Bendahara Yayasan) from unit-level staff and four dedicated self-service portals (Student, Parent/Guardian, Teacher LMS, and PPDB Applicant).\n• Real-Time QR/RFID Attendance & Smart Auto-Timetabling: Unified anti-screenshot dynamic QR scanner and USB RFID Kiosk synced with live WhatsApp parent alerts, alongside a constraint-based auto-timetabling engine preventing teacher, class, and room conflicts.\n• School Finance, Double-Entry Accounting & RFID Canteen POS: Smart Tarif SPP matrix, Cashier & online QRIS/Virtual Account reconciliation, student savings ledgers, automated WhatsApp arrears reminders, full Chart of Accounts (CoA) double-entry journals, and cashless RFID canteen POS settlements.\n• Complete Academic & Operational Suite: Anti-cheat Computer-Based Testing (CBT) with proctoring, digital E-Rapor grading, Teacher LMS workflows, zoning-based admissions (SPMB/PPDB), Library, Assets/Sarpras, Counseling (BK), E-Office, and HR Payroll.",
+    "image": "/assets/smart-emis-mockup.webp",
+    "video": "/assets/smart-emis-showcase.mp4",
+    "cardVideo": "/assets/smart-emis-card.mp4",
+    "instantPlay": true,
+    "videoDuration": "PT30S",
+    "tags": [
+      "Next.js 15 / React 19",
+      "PostgreSQL / Drizzle",
+      "Multi-Tenant ERP",
+      "RFID / QR & Finance"
+    ],
+    "bgClass": "bg-surface-blue",
+    "imagePosition": "object-center",
+    "client": "Smart Cendekia",
+    "role": "Lead Full-Stack Architect & Systems Engineer",
+    "timeline": "2026",
+    "liveUrl": "",
+    "images": [
+      "/assets/smart-emis-mockup.webp",
+      "/assets/smart-emis-finance.webp",
+      "/assets/smart-emis-attendance.webp"
+    ],
+    "featured": true,
+    "sortOrder": 1
+  },
+  {
     "slug": "mitra-megah-interior-3d-cad",
     "title": "Mitra Megah Interior — 3D Spatial CAD & Material Configurator",
     "description": "An interactive 3D Web CAD and spatial interior configurator engineered for Mitra Megah Bangunan, featuring real-time PBR material rendering, native SketchUp model integration, and automated architectural report generation.",
@@ -25,7 +55,7 @@
       "/assets/megah-interior-mockup.webp"
     ],
     "featured": true,
-    "sortOrder": 1
+    "sortOrder": 2
   },
   {
     "slug": "meridian-3d-clothing-store",
@@ -52,7 +82,7 @@
       "/assets/meridian-mockup.webp"
     ],
     "featured": true,
-    "sortOrder": 2
+    "sortOrder": 3
   },
   {
     "slug": "vnyl-record-store",
@@ -79,7 +109,7 @@
       "/assets/vnyl-mockup.webp"
     ],
     "featured": true,
-    "sortOrder": 3
+    "sortOrder": 4
   },
   {
     "slug": "climatix",
@@ -103,7 +133,7 @@
       "/climatix.webp"
     ],
     "featured": true,
-    "sortOrder": 4
+    "sortOrder": 5
   },
   {
     "slug": "vorce-hr-management",
@@ -132,7 +162,7 @@
       "/assets/vorce_hr_image.png"
     ],
     "featured": true,
-    "sortOrder": 5
+    "sortOrder": 6
   },
   {
     "slug": "sms-vest",
@@ -156,7 +186,7 @@
       "/assets/vest.webp"
     ],
     "featured": true,
-    "sortOrder": 6
+    "sortOrder": 7
   },
   {
     "slug": "vorce-platform",
@@ -184,7 +214,7 @@
       "/assets/vorce_platform_mockup.webp"
     ],
     "featured": true,
-    "sortOrder": 7
+    "sortOrder": 8
   },
   {
     "slug": "vlinked-desktop-agent",
@@ -209,7 +239,7 @@
       "/assets/vlinkedshowcase.webp"
     ],
     "featured": true,
-    "sortOrder": 8
+    "sortOrder": 9
   },
   {
     "slug": "fleet-management",
@@ -233,7 +263,7 @@
       "/assets/velinked.webp"
     ],
     "featured": true,
-    "sortOrder": 9
+    "sortOrder": 10
   },
   {
     "slug": "driver-dashboard",
@@ -257,7 +287,7 @@
       "https://framerusercontent.com/images/0HJFVdqnwrJp7Okp7ik7wJgsw.png"
     ],
     "featured": true,
-    "sortOrder": 10
+    "sortOrder": 11
   },
   {
     "slug": "dermdoc",
@@ -281,7 +311,7 @@
       "https://framerusercontent.com/images/piXIh0MApLT3IXT0djAsKvDlc.png"
     ],
     "featured": true,
-    "sortOrder": 11
+    "sortOrder": 12
   },
   {
     "slug": "smart-home",
@@ -305,7 +335,7 @@
       "https://framerusercontent.com/images/J60E24aSFzP8DZpmb7jeNDFlDt0.png"
     ],
     "featured": true,
-    "sortOrder": 12
+    "sortOrder": 13
   },
   {
     "slug": "smart-vehicle",
@@ -329,6 +359,6 @@
       "https://framerusercontent.com/images/jiwJSIlc9phxQNtKeGIeQNNSCo.png"
     ],
     "featured": true,
-    "sortOrder": 13
+    "sortOrder": 14
   }
 ]

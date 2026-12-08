@@ -63,6 +63,16 @@
     </image:image>
   </url>
   <url>
+    <loc>https://www.hellyoshaqiqie.id/project/smart-emis-school-erp</loc>
+    <lastmod>2026-11-22</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.hellyoshaqiqie.id/assets/smart-emis-mockup.webp</image:loc>
+      <image:title>Smart EMIS (Smart Cendekia) — Multi-Tenant School ERP &amp; Academic Platform | Hellyos Ageng Haqiqie</image:title>
+    </image:image>
+  </url>
+  <url>
     <loc>https://www.hellyoshaqiqie.id/project/mitra-megah-interior-3d-cad</loc>
     <lastmod>2026-11-22</lastmod>
     <changefreq>monthly</changefreq>
@@ -96,7 +106,7 @@
     <loc>https://www.hellyoshaqiqie.id/project/climatix</loc>
     <lastmod>2026-11-22</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
+    <priority>0.8</priority>
     <image:image>
       <image:loc>https://www.hellyoshaqiqie.id/climatix.webp</image:loc>
       <image:title>ClimatiX — Climate Tech &amp; Carbon Credit Ecosystem | Hellyos Ageng Haqiqie</image:title>

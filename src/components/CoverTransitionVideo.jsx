@@ -1,29 +1,29 @@
 import React, { useEffect, useRef, useState } from 'react'
 
 // ---------------------------------------------------------------------------
-// Global staggered download queue so multiple cards never fight for bandwidth
-// on initial page load (Hero 1 -> Hero 2 -> Hero 3 -> viewport cards).
+// Global prioritized download queue so Hero videos start immediately without
+// below-the-fold cards fighting for initial bandwidth.
 // ---------------------------------------------------------------------------
-const SLOT_MAX_HOLD_MS = 2200
-let activeLoadId = null
-let activeSlotTimer = null
+const MAX_CONCURRENT_LOADS = 2
+const SLOT_MAX_HOLD_MS = 1800
+const activeLoads = new Map() // id -> timeoutId
 const pendingLoads = []
 
 function pumpVideoQueue() {
-  if (activeLoadId !== null || pendingLoads.length === 0) return
-  pendingLoads.sort((a, b) => a.order - b.order)
-  const next = pendingLoads.shift()
-  if (!next) return
-  activeLoadId = next.id
-  clearTimeout(activeSlotTimer)
-  activeSlotTimer = setTimeout(() => {
-    releaseVideoSlot(next.id)
-  }, SLOT_MAX_HOLD_MS)
-  next.grant()
+  while (activeLoads.size < MAX_CONCURRENT_LOADS && pendingLoads.length > 0) {
+    pendingLoads.sort((a, b) => a.order - b.order)
+    const next = pendingLoads.shift()
+    if (!next) return
+    const timer = setTimeout(() => {
+      releaseVideoSlot(next.id)
+    }, SLOT_MAX_HOLD_MS)
+    activeLoads.set(next.id, timer)
+    next.grant()
+  }
 }
 
 function enqueueVideoSlot(id, order, grant) {
-  if (activeLoadId === id) {
+  if (activeLoads.has(id)) {
     grant()
     return
   }
@@ -35,10 +35,9 @@ function enqueueVideoSlot(id, order, grant) {
 function releaseVideoSlot(id) {
   const idx = pendingLoads.findIndex((item) => item.id === id)
   if (idx !== -1) pendingLoads.splice(idx, 1)
-  if (activeLoadId === id) {
-    activeLoadId = null
-    clearTimeout(activeSlotTimer)
-    activeSlotTimer = null
+  if (activeLoads.has(id)) {
+    clearTimeout(activeLoads.get(id))
+    activeLoads.delete(id)
     pumpVideoQueue()
   }
 }
@@ -57,7 +56,7 @@ function isSaveDataEnabled() {
  * Ensures the video has enough decoded buffer ahead to play smoothly without
  * immediately stalling on Frame 0. Never allows playback on readyState <= 2.
  */
-function hasSafeBuffer(video) {
+function hasSafeBuffer(video, minAheadSec = 1.2) {
   if (!video || video.error) return false
   if (video.readyState >= 4) return true // HAVE_ENOUGH_DATA (canplaythrough)
   if (video.readyState < 3) return false // HAVE_CURRENT_DATA (only 1 frame) is NOT safe
@@ -65,7 +64,7 @@ function hasSafeBuffer(video) {
     const dur = video.duration
     if (!Number.isFinite(dur) || dur <= 0) return false
     const ct = video.currentTime || 0
-    const requiredAhead = Math.min(dur - 0.15, ct + 2.2)
+    const requiredAhead = Math.min(dur - 0.15, ct + minAheadSec)
     for (let i = 0; i < video.buffered.length; i++) {
       if (video.buffered.start(i) <= ct + 0.15 && video.buffered.end(i) >= requiredAhead) {
         return true
@@ -78,10 +77,13 @@ function hasSafeBuffer(video) {
 }
 
 /**
- * Displays a crisp UI mockup cover image for the first `coverDurationMs` (default 2000ms)
- * once visible in the viewport, then smoothly crossfades into the playing showcase video
- * ONLY after enough buffer is loaded and frames are actively advancing (zero blank/stuck flash).
- * When the video ends (or stalls on slow connections), smoothly crossfades back to the mockup cover.
+ * Displays a crisp UI mockup cover image and transitions smoothly into the playing
+ * showcase video ONLY once enough buffer is loaded and frames are actively advancing
+ * (zero blank/stuck flash).
+ *
+ * When `instantPlay` is true, preloading begins immediately and playback reveals
+ * on the first advancing frame (~150-250ms) with continuous looping.
+ * Otherwise, holds the mockup cover for `coverDurationMs` (default 2000ms) first.
  */
 export default function CoverTransitionVideo({
   poster,
@@ -89,6 +91,7 @@ export default function CoverTransitionVideo({
   webmSrc,
   alt,
   coverDurationMs = 2000,
+  instantPlay = false,
   eager = false,
   loadOrder = 10,
   imagePosition = 'object-center',
@@ -103,20 +106,23 @@ export default function CoverTransitionVideo({
   const slotIdRef = useRef(`vid-${++nextSlotCounter}`)
   const lastTimeRef = useRef(0)
 
+  const saveData = isSaveDataEnabled()
+  const immediatePreload = Boolean(!saveData && eager && (instantPlay || loadOrder === 0))
+  const effectiveCoverMs = instantPlay ? 0 : coverDurationMs
+  const minBufferAheadSec = instantPlay ? 0.75 : 1.2
+
   const [isInView, setIsInView] = useState(eager)
   const [imgLoaded, setImgLoaded] = useState(false)
-  const [hasPreloaded, setHasPreloaded] = useState(false)
-  const [coverElapsed, setCoverElapsed] = useState(false)
+  const [hasPreloaded, setHasPreloaded] = useState(immediatePreload)
+  const [coverElapsed, setCoverElapsed] = useState(instantPlay)
   const [videoError, setVideoError] = useState(false)
   const [phase, setPhase] = useState('cover') // 'cover' | 'video'
-
-  const saveData = isSaveDataEnabled()
 
   // Reset state if media source changes
   useEffect(() => {
     setPhase('cover')
-    setCoverElapsed(false)
-    setHasPreloaded(false)
+    setCoverElapsed(instantPlay)
+    setHasPreloaded(immediatePreload)
     setVideoError(false)
     lastTimeRef.current = 0
     if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
@@ -124,9 +130,9 @@ export default function CoverTransitionVideo({
     } else {
       setImgLoaded(false)
     }
-  }, [videoSrc, webmSrc, poster])
+  }, [videoSrc, webmSrc, poster, instantPlay, immediatePreload])
 
-  // Track viewport visibility so below-the-fold cards always get their full 2s cover reveal
+  // Track viewport visibility so below-the-fold cards stay paused offscreen
   useEffect(() => {
     const el = containerRef.current
     const slotId = slotIdRef.current
@@ -144,19 +150,21 @@ export default function CoverTransitionVideo({
           clearTimeout(stallTimerRef.current)
           releaseVideoSlot(slotId)
           setPhase('cover')
-          setCoverElapsed(false)
+          setCoverElapsed(instantPlay)
           const video = videoRef.current
           if (video) {
             video.pause()
-            try {
-              video.currentTime = 0
-            } catch {
-              // ignore seek errors before metadata loads
+            if (!instantPlay) {
+              try {
+                video.currentTime = 0
+              } catch {
+                // ignore seek errors before metadata loads
+              }
             }
           }
         }
       },
-      { threshold: 0.25 }
+      { threshold: 0.2 }
     )
 
     observer.observe(el)
@@ -166,14 +174,19 @@ export default function CoverTransitionVideo({
       clearTimeout(stallTimerRef.current)
       releaseVideoSlot(slotId)
     }
-  }, [])
+  }, [instantPlay])
 
-  // Enqueue video download sequentially once visible & cover image is ready (prevents bandwidth contention)
+  // Enqueue video download prioritized by loadOrder (instantPlay starts immediately on view with zero queue wait)
   useEffect(() => {
     if (saveData || videoError || !isInView || hasPreloaded) return
 
+    if (instantPlay) {
+      setHasPreloaded(true)
+      return
+    }
+
     const slotId = slotIdRef.current
-    const initialYieldMs = eager ? (imgLoaded ? 220 : 550) : 200
+    const initialYieldMs = eager ? (imgLoaded ? 80 : 180) : 120
     const timer = setTimeout(() => {
       enqueueVideoSlot(slotId, loadOrder, () => {
         setHasPreloaded(true)
@@ -186,7 +199,7 @@ export default function CoverTransitionVideo({
         releaseVideoSlot(slotId)
       }
     }
-  }, [isInView, hasPreloaded, eager, imgLoaded, loadOrder, saveData, videoError])
+  }, [isInView, hasPreloaded, eager, instantPlay, imgLoaded, loadOrder, saveData, videoError])
 
   // Trigger preload once queue slot is granted; release slot as soon as buffered enough
   useEffect(() => {
@@ -195,11 +208,12 @@ export default function CoverTransitionVideo({
     if (!video) return
 
     const checkRelease = () => {
-      if (hasSafeBuffer(video) || video.error) {
+      if (hasSafeBuffer(video, minBufferAheadSec) || video.error) {
         releaseVideoSlot(slotIdRef.current)
       }
     }
 
+    video.addEventListener('canplay', checkRelease)
     video.addEventListener('canplaythrough', checkRelease)
     video.addEventListener('progress', checkRelease)
     video.addEventListener('error', checkRelease)
@@ -211,27 +225,38 @@ export default function CoverTransitionVideo({
     }
 
     return () => {
+      video.removeEventListener('canplay', checkRelease)
       video.removeEventListener('canplaythrough', checkRelease)
       video.removeEventListener('progress', checkRelease)
       video.removeEventListener('error', checkRelease)
     }
-  }, [hasPreloaded, videoSrc, webmSrc, saveData])
+  }, [hasPreloaded, videoSrc, webmSrc, saveData, minBufferAheadSec])
 
-  // Run the 2-second mockup cover countdown once cover image is loaded and visible
+  // Run the mockup cover countdown (skipped immediately when instantPlay / effectiveCoverMs === 0)
   useEffect(() => {
-    if (saveData || videoError || !isInView || !imgLoaded || phase !== 'cover') {
+    if (saveData || videoError || !isInView || phase !== 'cover') {
+      if (!instantPlay) setCoverElapsed(false)
+      return
+    }
+
+    if (effectiveCoverMs <= 0) {
+      setCoverElapsed(true)
+      return
+    }
+
+    if (!imgLoaded) {
       setCoverElapsed(false)
       return
     }
 
     const timer = setTimeout(() => {
       setCoverElapsed(true)
-    }, coverDurationMs)
+    }, effectiveCoverMs)
 
     return () => clearTimeout(timer)
-  }, [isInView, imgLoaded, phase, coverDurationMs, saveData, videoError])
+  }, [isInView, imgLoaded, phase, effectiveCoverMs, instantPlay, saveData, videoError])
 
-  // 3-Gate playback reveal: wait for safe buffer -> start play silently -> reveal ONLY once frames advance!
+  // 3-Gate playback reveal: wait for safe buffer -> start play silently -> reveal on first advancing frame!
   useEffect(() => {
     if (saveData || videoError || !isInView || phase !== 'cover' || !coverElapsed || !hasPreloaded) return
 
@@ -240,25 +265,39 @@ export default function CoverTransitionVideo({
 
     let cancelled = false
     let playStarted = false
+    let rafId = 0
 
     const revealOnceAdvancing = () => {
       if (cancelled) return
-      if (!video.paused && !video.ended && video.currentTime >= 0.08) {
+      if (!video.paused && !video.ended && video.currentTime >= 0.04) {
         cleanupListeners()
         lastTimeRef.current = video.currentTime
         setPhase('video')
+        return
+      }
+      if (!video.paused && !video.ended) {
+        rafId = requestAnimationFrame(revealOnceAdvancing)
       }
     }
 
     const tryStartPlayback = () => {
-      if (cancelled || playStarted || !hasSafeBuffer(video)) return
+      if (cancelled || playStarted || !hasSafeBuffer(video, minBufferAheadSec)) return
       playStarted = true
       releaseVideoSlot(slotIdRef.current)
 
-      try {
-        if (video.currentTime > 0.2) video.currentTime = 0
-      } catch {
-        // ignore seek errors
+      if (!instantPlay) {
+        try {
+          if (video.currentTime > 0.2) video.currentTime = 0
+        } catch {
+          // ignore seek errors
+        }
+      }
+
+      // Already playing via native autoPlay attribute
+      if (!video.paused && !video.ended) {
+        video.addEventListener('timeupdate', revealOnceAdvancing)
+        revealOnceAdvancing()
+        return
       }
 
       const playPromise = video.play()
@@ -266,7 +305,6 @@ export default function CoverTransitionVideo({
         playPromise
           .then(() => {
             if (cancelled) return
-            // Keep cover visible until frames genuinely advance past 0.08s
             video.addEventListener('timeupdate', revealOnceAdvancing)
             revealOnceAdvancing()
           })
@@ -282,22 +320,29 @@ export default function CoverTransitionVideo({
     }
 
     const onBufferUpdate = () => {
-      if (hasSafeBuffer(video)) {
+      if (hasSafeBuffer(video, minBufferAheadSec)) {
         tryStartPlayback()
       }
     }
 
     const cleanupListeners = () => {
+      cancelAnimationFrame(rafId)
+      video.removeEventListener('canplay', onBufferUpdate)
       video.removeEventListener('canplaythrough', onBufferUpdate)
+      video.removeEventListener('loadeddata', onBufferUpdate)
       video.removeEventListener('progress', onBufferUpdate)
+      video.removeEventListener('playing', revealOnceAdvancing)
       video.removeEventListener('timeupdate', revealOnceAdvancing)
     }
 
-    if (hasSafeBuffer(video)) {
+    if (hasSafeBuffer(video, minBufferAheadSec)) {
       tryStartPlayback()
     } else {
+      video.addEventListener('canplay', onBufferUpdate)
       video.addEventListener('canplaythrough', onBufferUpdate)
+      video.addEventListener('loadeddata', onBufferUpdate)
       video.addEventListener('progress', onBufferUpdate)
+      video.addEventListener('playing', revealOnceAdvancing)
       if (video.readyState === 0) {
         video.load()
       }
@@ -307,7 +352,7 @@ export default function CoverTransitionVideo({
       cancelled = true
       cleanupListeners()
     }
-  }, [isInView, phase, coverElapsed, hasPreloaded, saveData, videoError])
+  }, [isInView, phase, coverElapsed, hasPreloaded, saveData, videoError, instantPlay, minBufferAheadSec])
 
   // Stall / buffering watchdog while playing: fade gracefully back to mockup cover instead of freezing blank
   const handleWaiting = () => {
@@ -316,18 +361,30 @@ export default function CoverTransitionVideo({
     stallTimerRef.current = setTimeout(() => {
       const video = videoRef.current
       if (!video || video.paused || video.ended) return
-      if (!hasSafeBuffer(video)) {
+      if (!hasSafeBuffer(video, minBufferAheadSec)) {
         video.pause()
         setPhase('cover')
-        setCoverElapsed(false)
+        if (!instantPlay) setCoverElapsed(false)
       }
-    }, 700)
+    }, instantPlay ? 900 : 700)
   }
 
   const handlePlayingOrProgress = () => {
     const video = videoRef.current
     if (!video) return
-    if (video.currentTime > lastTimeRef.current + 0.02) {
+    if (
+      phase === 'cover' &&
+      coverElapsed &&
+      isInView &&
+      !video.paused &&
+      !video.ended &&
+      video.currentTime >= 0.03
+    ) {
+      lastTimeRef.current = video.currentTime
+      setPhase('video')
+      return
+    }
+    if (video.currentTime > lastTimeRef.current + 0.02 || video.currentTime < lastTimeRef.current) {
       lastTimeRef.current = video.currentTime
       clearTimeout(stallTimerRef.current)
     }
@@ -341,6 +398,7 @@ export default function CoverTransitionVideo({
   }
 
   const handleEnded = () => {
+    if (instantPlay) return
     clearTimeout(stallTimerRef.current)
     setPhase('cover')
     setCoverElapsed(false)
@@ -360,6 +418,8 @@ export default function CoverTransitionVideo({
     }, 750)
   }
 
+  const transitionDurationClass = instantPlay ? 'duration-300' : 'duration-700'
+
   return (
     <div ref={containerRef} className={`relative overflow-hidden ${className}`}>
       <div
@@ -368,7 +428,7 @@ export default function CoverTransitionVideo({
         <div
           aria-hidden="true"
           className={`absolute inset-0 skeleton skeleton-shimmer transition-opacity duration-500 ${
-            imgLoaded ? 'opacity-0 pointer-events-none' : 'opacity-100'
+            imgLoaded || phase === 'video' ? 'opacity-0 pointer-events-none' : 'opacity-100'
           }`}
         />
 
@@ -377,6 +437,8 @@ export default function CoverTransitionVideo({
             key={`${webmSrc || ''}|${videoSrc}`}
             ref={videoRef}
             poster={poster}
+            autoPlay={instantPlay && isInView}
+            loop={instantPlay}
             muted
             playsInline
             preload={hasPreloaded ? 'auto' : 'none'}
@@ -387,8 +449,8 @@ export default function CoverTransitionVideo({
             onTimeUpdate={handlePlayingOrProgress}
             onError={handleError}
             aria-label={alt}
-            className={`absolute inset-0 w-full h-full object-cover object-center will-change-[opacity,transform] transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              phase === 'video' ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.02]'
+            className={`absolute inset-0 w-full h-full object-cover object-center will-change-[opacity,transform] transition-[opacity,transform] ${transitionDurationClass} ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              phase === 'video' ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.015]'
             }`}
           >
             {webmSrc && <source src={webmSrc} type="video/webm" />}
@@ -405,12 +467,12 @@ export default function CoverTransitionVideo({
           decoding="async"
           onLoad={() => setImgLoaded(true)}
           onError={() => setImgLoaded(true)}
-          className={`absolute inset-0 w-full h-full object-cover ${imagePosition} will-change-[opacity,transform] transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`absolute inset-0 w-full h-full object-cover ${imagePosition} will-change-[opacity,transform] transition-[opacity,transform] ${transitionDurationClass} ease-[cubic-bezier(0.22,1,0.36,1)] ${
             phase === 'video'
-              ? 'opacity-0 scale-[1.035] pointer-events-none'
+              ? 'opacity-0 scale-[1.02] pointer-events-none'
               : imgLoaded
                 ? 'opacity-100 scale-100'
-                : 'opacity-0 scale-[1.02]'
+                : 'opacity-0 scale-[1.015]'
           }`}
         />
       </div>

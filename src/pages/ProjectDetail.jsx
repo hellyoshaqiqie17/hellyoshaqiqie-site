@@ -303,16 +303,19 @@ export default function ProjectDetail() {
             <div className={`rounded-[2rem] overflow-hidden ${getBgClass(project.bgClass)} aspect-[4/3] sm:aspect-video relative border border-border theme-transition`}>
               {project.video && activeMedia === 'video' ? (
                 <video
-                  key={project.video}
-                  src={project.video}
+                  key={project.videoWebm || project.video}
                   poster={project.image}
                   autoPlay
                   loop
                   muted
                   playsInline
+                  preload="auto"
                   controls
                   className="w-full h-full object-cover"
-                />
+                >
+                  {project.videoWebm && <source src={project.videoWebm} type="video/webm" />}
+                  <source src={project.video} type="video/mp4" />
+                </video>
               ) : (
                 <img
                   src={project.image}

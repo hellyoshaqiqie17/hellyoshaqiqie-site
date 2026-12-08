@@ -27,19 +27,53 @@ function mountApp() {
 
 // Keep the inline shimmer boot skeleton on screen until the main stylesheet is active (zero FOUC)
 const appSheet = document.getElementById('app-stylesheet')
-if (!appSheet || appSheet.media === 'all' || window.__CSS_READY__) {
+const isStylesheetActive = (link) =>
+  !link ||
+  (link.rel === 'stylesheet' && link.media !== 'print' && (Boolean(link.sheet) || Boolean(window.__CSS_READY__)))
+
+if (isStylesheetActive(appSheet)) {
   mountApp()
 } else {
   let mounted = false
+  let pollTimer = null
+  const activateAndMount = () => {
+    if (mounted) return
+    if (appSheet.rel !== 'stylesheet') {
+      appSheet.rel = 'stylesheet'
+    }
+    if (appSheet.media === 'print') {
+      appSheet.media = 'all'
+    }
+    if (!appSheet.sheet) {
+      // Wait for the browser to parse the promoted stylesheet (typically 1-2 frames)
+      appSheet.addEventListener('load', finish, { once: true })
+      return
+    }
+    finish()
+  }
   const finish = () => {
     if (mounted) return
     mounted = true
-    if (appSheet.media !== 'all') appSheet.media = 'all'
+    clearInterval(pollTimer)
+    if (appSheet.rel !== 'stylesheet') appSheet.rel = 'stylesheet'
+    if (appSheet.media === 'print') appSheet.media = 'all'
     window.__CSS_READY__ = true
     // Yield one animation frame so the browser applies the stylesheet before React swaps #root
     requestAnimationFrame(mountApp)
   }
-  appSheet.addEventListener('load', finish, { once: true })
-  appSheet.addEventListener('error', finish, { once: true })
+
+  if (window.__CSS_READY__ || appSheet.sheet) {
+    activateAndMount()
+  } else {
+    appSheet.addEventListener('load', activateAndMount, { once: true })
+    appSheet.addEventListener('error', finish, { once: true })
+  }
+  pollTimer = setInterval(() => {
+    if (appSheet.sheet) {
+      finish()
+    } else if (window.__CSS_READY__ && appSheet.rel !== 'stylesheet') {
+      appSheet.rel = 'stylesheet'
+    }
+  }, 20)
   setTimeout(finish, 3000)
 }
