@@ -250,13 +250,13 @@ function HeroSection() {
           {loading || !pageSettings ? (
             <ImagePlaceholder />
           ) : (
-            <Link to="/project/smart-emis-school-erp" className="block w-full h-full relative group">
+            <Link to="/project/mitra-megah-interior-3d-cad" className="block w-full h-full relative group">
             <CoverTransitionVideo
               poster={pageSettings.heroImageTop}
-              videoSrc="/assets/smart-emis-hero.mp4"
-              alt="Smart EMIS (Smart Cendekia) — Multi-Tenant School ERP & Academic Platform"
-              coverDurationMs={0}
-              instantPlay
+              webmSrc="/assets/mitra-megah-hero.webm"
+              videoSrc="/assets/mitra-megah-hero.mp4"
+              alt="Mitra Megah Interior 3D CAD Mockup"
+              coverDurationMs={2000}
               eager
               loadOrder={0}
               hoverScaleClass="group-hover:scale-[1.025]"
@@ -275,12 +275,12 @@ function HeroSection() {
           {loading || !pageSettings ? (
             <ImagePlaceholder />
           ) : (
-            <Link to="/project/mitra-megah-interior-3d-cad" className="block w-full h-full relative group">
+            <Link to="/project/meridian-3d-clothing-store" className="block w-full h-full relative group">
             <CoverTransitionVideo
               poster={pageSettings.heroImageMiddle}
-              webmSrc="/assets/mitra-megah-hero.webm"
-              videoSrc="/assets/mitra-megah-hero.mp4"
-              alt="Mitra Megah Interior 3D CAD Mockup"
+              webmSrc="/assets/meridian-hero.webm"
+              videoSrc="/assets/meridian-hero.mp4"
+              alt="Meridian — Contemporary Clothing Store & 3D Garment Marketplace"
               coverDurationMs={2000}
               eager
               loadOrder={1}
@@ -300,12 +300,12 @@ function HeroSection() {
           {loading || !pageSettings ? (
             <ImagePlaceholder />
           ) : (
-            <Link to="/project/meridian-3d-clothing-store" className="block w-full h-full relative group">
+            <Link to="/project/vorce-hr-management" className="block w-full h-full relative group">
             <CoverTransitionVideo
               poster={pageSettings.heroImageBottom}
-              webmSrc="/assets/meridian-hero.webm"
-              videoSrc="/assets/meridian-hero.mp4"
-              alt="Meridian — Contemporary Clothing Store & 3D Garment Marketplace"
+              webmSrc="/assets/vorce-hero.webm"
+              videoSrc="/assets/vorce-hero.mp4"
+              alt="VORCE — Enterprise Workforce & HR Management Platform"
               coverDurationMs={2000}
               eager
               loadOrder={2}
