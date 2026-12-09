@@ -27,7 +27,7 @@ function Skeleton({ className = '' }) {
   )
 }
 
-function ProjectCard({ slug, title, image, cardVideo, cardVideoWebm, instantPlay = false, tags, bgClass, imagePosition = 'object-top', index = 0 }) {
+function ProjectCard({ slug, title, image, cardVideo, tags, bgClass, imagePosition = 'object-top', index = 0 }) {
   return (
     <div className="transition-all duration-300">
       <Link
@@ -39,12 +39,9 @@ function ProjectCard({ slug, title, image, cardVideo, cardVideoWebm, instantPlay
             <CoverTransitionVideo
               poster={image}
               videoSrc={cardVideo}
-              webmSrc={cardVideoWebm}
-              loadOrder={instantPlay ? 0 : 10 + index}
               alt={title}
-              coverDurationMs={instantPlay ? 0 : 2000}
-              instantPlay={instantPlay}
-              eager={instantPlay}
+              instantPlay
+              eager={index < 3}
               imagePosition={imagePosition}
               className="w-full h-full"
             />
@@ -169,8 +166,6 @@ export default function Projects() {
                 title={proj.title}
                 image={proj.image}
                 cardVideo={proj.cardVideo}
-                cardVideoWebm={proj.cardVideoWebm}
-                instantPlay={proj.instantPlay}
                 tags={proj.tags}
                 bgClass={proj.bgClass}
                 imagePosition={proj.imagePosition}

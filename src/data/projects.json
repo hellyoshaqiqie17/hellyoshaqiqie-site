@@ -7,7 +7,6 @@
     "image": "/assets/megah-interior-mockup.webp",
     "video": "/assets/mitra-megah-showcase.mp4",
     "cardVideo": "/assets/mitra-megah-card.mp4",
-    "cardVideoWebm": "/assets/mitra-megah-card.webm",
     "videoDuration": "PT27S",
     "tags": [
       "3D Web / Three.js",
@@ -35,7 +34,6 @@
     "image": "/assets/meridian-mockup.webp",
     "video": "/assets/meridian-showcase.mp4",
     "cardVideo": "/assets/meridian-card.mp4",
-    "cardVideoWebm": "/assets/meridian-card.webm",
     "tags": [
       "Next.js 16 / React 19",
       "3D Web / Three.js",
@@ -62,7 +60,6 @@
     "image": "/assets/smart-emis-mockup.webp",
     "video": "/assets/smart-emis-showcase.mp4",
     "cardVideo": "/assets/smart-emis-card.mp4",
-    "instantPlay": true,
     "videoDuration": "PT30S",
     "tags": [
       "Next.js 15 / React 19",
@@ -92,7 +89,6 @@
     "image": "/assets/vnyl-mockup.webp",
     "video": "/assets/vnyl-showcase.mp4",
     "cardVideo": "/assets/vnyl-card.mp4",
-    "cardVideoWebm": "/assets/vnyl-card.webm",
     "tags": [
       "Next.js 16 / React 19",
       "E-Commerce",
@@ -143,7 +139,6 @@
     "image": "/assets/vorcehr.webp",
     "video": "/assets/vorce-showcase.mp4",
     "cardVideo": "/assets/vorce-card.mp4",
-    "cardVideoWebm": "/assets/vorce-card.webm",
     "videoDuration": "PT16S",
     "tags": [
       "Next.js / React",
@@ -196,7 +191,6 @@
     "image": "/assets/vorce_platform_mockup.webp",
     "video": "/assets/vorce-showcase.mp4",
     "cardVideo": "/assets/vorce-card.mp4",
-    "cardVideoWebm": "/assets/vorce-card.webm",
     "videoDuration": "PT16S",
     "tags": [
       "Next.js / React",
